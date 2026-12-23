@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' version '8.7.3' }
+def props = { f -> def p = new Properties(); rootProject.file(f).withInputStream { p.load(it) }; p }
+def ver = props('version.properties'), sec = props(rootProject.file('secrets.properties').exists() ? 'secrets.properties' : 'secrets.example.properties')
+def signed = rootProject.file('mosaid.jks').exists()
+// تمويه بسيط حتى لا يظهر المفتاح نصًا صريحًا داخل الملف. ليس حماية حقيقية.
+def mask = { String s -> def b = s.getBytes('UTF-8'); (0..<b.length).each { b[it] = (byte) (b[it] ^ (0x5A + it * 7)) }; '"' + b.encodeBase64().toString() + '"' }
+android {
+  namespace 'dz.mosaid.app'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'dz.mosaid.app'
+    minSdk 26
+    targetSdk 34
+    versionCode ver.code as int
+    versionName ver.name
+    buildConfigField 'String', 'K_GEMINI', mask(sec.gemini)
+    buildConfigField 'String', 'K_GROQ', mask(sec.groq)
+    buildConfigField 'String', 'API', "\"${sec.supabaseUrl}\""
+    buildConfigField 'String', 'API_KEY', "\"${sec.supabaseKey}\""
+  }
+  buildFeatures { buildConfig true }
+  signingConfigs { if (signed) release { storeFile rootProject.file('mosaid.jks'); storePassword sec.storePassword; keyAlias 'mosaid'; keyPassword sec.storePassword } }
+  buildTypes { release { signingConfig signed ? signingConfigs.release : signingConfigs.debug; minifyEnabled false } }
+  compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+  sourceSets.main.assets.srcDirs = ['build/web']
+  lint { checkReleaseBuilds false }
+  testOptions { unitTests { includeAndroidResources = true; all { maxHeapSize = '2g'; systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'; systemProperties System.properties.findAll { it.key.toString() ==~ /https?\.(proxy.*|nonProxy.*)|javax.net.*/ } } } }
+}
+tasks.register('web', Exec) { workingDir rootProject.projectDir; commandLine 'python3', 'web.py' }
+preBuild.dependsOn 'web'
+
+dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.14.1' }
