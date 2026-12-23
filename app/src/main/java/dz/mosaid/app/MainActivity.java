@@ -16,6 +16,7 @@ import org.json.*;
 
 public class MainActivity extends Activity {
   private static final String HOST = "appassets.androidplatform.net", HOME = "https://" + HOST + "/";
+  static final String SITE = "https://hbouzourdaz.github.io/mosaid-talmidh/";
   private static final int PICK = 1, SHOT = 2;
   private final ExecutorService bg = Executors.newCachedThreadPool();
   private final Handler ui = new Handler(Looper.getMainLooper());
@@ -152,6 +153,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void check() { ui.post(() -> MainActivity.this.check(true)); }
     @JavascriptInterface public void install() { ui.post(MainActivity.this::update); }
     @JavascriptInterface public void copy(String t) { ui.post(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("", t))); }
+    @JavascriptInterface public void site() { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SITE))); } catch (ActivityNotFoundException e) { copy(SITE); } }); }
     @JavascriptInterface public void share(String t) { ui.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null))); }
     @JavascriptInterface public void ask(int id, String json) {
       bg.execute(() -> {

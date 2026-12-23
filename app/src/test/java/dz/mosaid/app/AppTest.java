@@ -66,6 +66,11 @@ public class AppTest {
     a.onActivityResult(2, -1, null); assertEquals(Shots.URI, got[0][0]);
     ReflectionHelpers.setField(a, "picked", cb); a.onActivityResult(1, 0, null); assertNull(got[0]);
   }
+  @Test public void opensWebsite() {
+    MainActivity a = Robolectric.buildActivity(MainActivity.class).create().get();
+    ((MainActivity.Bridge) shadowOf(web(a)).getJavascriptInterface("Native")).site(); shadowOf(Looper.getMainLooper()).idle();
+    assertEquals(MainActivity.SITE, shadowOf(a).getNextStartedActivity().getDataString());
+  }
   @Test public void builtinKeysReadable() {
     org.junit.Assume.assumeFalse("no secrets.properties", BuildConfig.K_GEMINI.isEmpty());
     assertTrue(MainActivity.open(BuildConfig.K_GEMINI).startsWith("AQ.")); assertTrue(MainActivity.open(BuildConfig.K_GROQ).startsWith("gsk_"));

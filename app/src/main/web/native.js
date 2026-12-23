@@ -30,11 +30,11 @@
     if (!h || h === 'home' || !document.getElementById('nav').childElementCount) return false;
     history.back(); return true;
   };
-  window.NativeMe = () => `<section class="card stack"><h3>التطبيق</h3><p class="mute">الإصدار <bdi>${UI.esc(Native.version())}</bdi></p>${UI.btn('chk', 'ابحث عن تحديث', 'redo')}</section>`;
+  window.NativeMe = () => `<section class="card stack"><h3>التطبيق</h3><p class="mute">الإصدار <bdi>${UI.esc(Native.version())}</bdi></p>${UI.btn('shr', 'شارك التطبيق مع زملائك', 'send', 'p')}<div class="two">${UI.btn('site', 'موقع التطبيق', 'book')}${UI.btn('chk', 'ابحث عن تحديث', 'redo')}</div></section>`;
   window.onUpdate = (u, asked) => {
     if (u.name) UI.sheetOpen(`<h2>إصدار جديد: <bdi>${UI.esc(u.name)}</bdi></h2>${u.notes ? `<p style="white-space:pre-line">${UI.esc(u.notes)}</p>` : ''}<p class="mute" id="ust">تبقى دروسك ونقاطك محفوظة.</p>${UI.btn('inst', 'حمّل وثبّت', 'redo', 'p')}`);
     else if (asked) UI.toast(u.ok ? 'لديك آخر إصدار' : 'تعذّر الاتصال. تحقق من الإنترنت.');
   };
   window.onInstall = (s, p) => { const e = document.getElementById('ust'); if (e) e.textContent = INSTALL[s](p); };
-  document.addEventListener('click', e => { const a = e.target.closest?.('[data-a]')?.dataset.a; if (a === 'chk') Native.check(); if (a === 'inst') Native.install(); });
+  document.addEventListener('click', e => { const a = e.target.closest?.('[data-a]')?.dataset.a; if (a === 'chk') Native.check(); if (a === 'site') Native.site(); if (a === 'shr') Native.share('مساعد التلميذ: دروس وتمارين المتوسط في هاتفك\nhttps://hbouzourdaz.github.io/mosaid-talmidh/'); if (a === 'inst') Native.install(); });
 })();
